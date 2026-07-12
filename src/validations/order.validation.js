@@ -24,7 +24,7 @@ export const createOrderSchema = z.object({
             invalid_type_error: "quantity must be a number",
           })
           .positive("quantity must be greater than 0"),
-      })
+      }),
     )
     .min(1, "At least one item is required"),
 });

@@ -9,7 +9,7 @@ export function seedDatabase() {
       `
       INSERT INTO Restaurant (name)
       VALUES (?)
-    `
+    `,
     )
     .run("MoonWalk");
 
@@ -25,12 +25,12 @@ export function seedDatabase() {
         grillCount
       )
       VALUES (?, ?, ?, ?)
-    `
+    `,
   ).run(
     restaurantId,
     2, // chefs
     1, // ovens
-    1 // grills
+    1, // grills
   );
 
   // Dishes
@@ -52,11 +52,7 @@ export function seedDatabase() {
   `);
 
   for (const dish of dishes) {
-    insertDish.run(
-      restaurantId,
-      dish.name,
-      dish.preparationTime
-    );
+    insertDish.run(restaurantId, dish.name, dish.preparationTime);
   }
 
   console.log("Database seeded successfully.");

@@ -10,29 +10,30 @@ The solution is designed as a reusable restaurant management backend and can sup
 
 # Features
 
-* Create customer orders
-* Calculate Estimated Time of Arrival (ETA)
-* FIFO (First-In, First-Out) order scheduling
-* Chef-aware scheduling algorithm
-* Remaining countdown calculation
-* Order completion workflow
-* Execution logging
-* Multi-restaurant support
-* Request validation using Zod
-* Unit tests using Jest
-* In-memory SQLite database
+- Create customer orders
+- Calculate Estimated Time of Arrival (ETA)
+- FIFO (First-In, First-Out) order scheduling
+- Chef-aware ETA scheduling
+- Remaining countdown calculation
+- Order completion workflow
+- Execution logging
+- Multi-restaurant support
+- Request validation using Zod
+- Unit tests using Jest
+- In-memory SQLite database
 
 ---
 
 # Tech Stack
 
-* Node.js
-* Express.js
-* JavaScript (ES Modules)
-* SQLite (better-sqlite3)
-* Zod
-* Jest
-
+- Node.js
+- Express.js
+- JavaScript (ES Modules)
+- SQLite (better-sqlite3)
+- Zod
+- Jest
+- ESLint (Code linting)
+- Prettier (Code formatting)
 ---
 
 # Project Structure
@@ -81,10 +82,10 @@ SQLite Database
 
 The project follows a layered architecture where:
 
-* Controllers handle HTTP requests and responses.
-* Services contain business logic.
-* Repositories interact with the database.
-* Database layer manages persistence.
+- Controllers handle HTTP requests and responses.
+- Services contain business logic.
+- Repositories interact with the database.
+- Database layer manages persistence.
 
 ---
 
@@ -299,19 +300,33 @@ The algorithm assigns the new order to Chef 2 because that chef becomes availabl
   "message": "Order completed successfully."
 }
 ```
+# Debug Endpoints
 
+Temporary debug endpoints were added during development to inspect the in-memory SQLite database, since it cannot be accessed externally.
+
+These routes are intended only for development and debugging purposes and would normally be removed or protected in a production environment.
 ---
+# Error Handling
 
+The application uses centralized error handling middleware to provide consistent API responses.
+
+Common HTTP status codes include:
+
+- 400 Bad Request
+- 404 Not Found
+- 500 Internal Server Error
+
+Business validation errors are handled using custom application errors, while unexpected exceptions are handled by a global error middleware.
 # Validation
 
 Incoming requests are validated using Zod.
 
 Validation rules include:
 
-* `restaurantId` is required.
-* At least one order item is required.
-* `dishId` must be a positive integer.
-* `quantity` must be greater than zero.
+- `restaurantId` is required.
+- At least one order item is required.
+- `dishId` must be a positive integer.
+- `quantity` must be greater than zero.
 
 Invalid requests return HTTP **400 Bad Request**.
 
@@ -343,18 +358,34 @@ Unit tests are written using Jest.
 
 Current test coverage includes:
 
-* Order creation
-* ETA calculation
-* FIFO scheduling
-* Get order
-* Complete order
+- Order creation
+- ETA calculation
+- FIFO scheduling
+- Get order
+- Complete order
 
 Run the tests:
 
 ```bash
 npm test
 ```
+# Code Quality
 
+The project uses:
+
+- ESLint for maintaining consistent code quality.
+- Prettier for automatic code formatting.
+
+Run ESLint
+
+```bash
+npm run lint
+```
+Run Prettier
+
+```bash
+npm run format
+```
 ---
 
 # Part 2 – Multi-Restaurant Support
@@ -363,10 +394,10 @@ The application is designed to support multiple restaurants.
 
 Each restaurant maintains its own:
 
-* Kitchen configuration
-* Menu
-* Orders
-* Execution logs
+- Kitchen configuration
+- Menu
+- Orders
+- Execution logs
 
 All operations are scoped using `restaurantId`, allowing the same backend to serve multiple restaurants independently.
 
@@ -374,24 +405,24 @@ All operations are scoped using `restaurantId`, allowing the same backend to ser
 
 # Assumptions
 
-* One order is assigned to one chef.
-* Orders are processed using FIFO scheduling.
-* Preparation times are predefined for each dish.
-* ETA calculations currently consider chef availability.
-* Oven and grill counts are stored for future scheduling enhancements but are not yet included in the scheduling algorithm.
-* SQLite in-memory storage is used for simplicity as suggested in the assignment.
+- One order is assigned to one chef.
+- Orders are processed using FIFO scheduling.
+- Preparation times are predefined for each dish.
+- ETA calculations currently consider chef availability.
+- Oven and grill counts are stored for future scheduling enhancements but are not yet included in the scheduling algorithm.
+- SQLite in-memory storage is used for simplicity as suggested in the assignment.
 
 ---
 
 # Future Improvements
 
-* Include oven and grill availability in scheduling.
-* Support multiple scheduling strategies (FIFO, Shortest Job First, Priority).
-* Live countdown updates using WebSockets.
-* Persistent database storage.
-* Authentication and authorization.
-* Kitchen dashboard.
-* Performance metrics and analytics.
+- Include oven and grill availability in scheduling.
+- Support multiple scheduling strategies (FIFO, Shortest Job First, Priority).
+- Live countdown updates using WebSockets.
+- Persistent database storage.
+- Authentication and authorization.
+- Kitchen dashboard.
+- Performance metrics and analytics.
 
 ---
 
@@ -419,14 +450,15 @@ npm test
 
 # Design Decisions
 
-* Layered architecture (Controller → Service → Repository).
-* Business logic isolated in the service layer.
-* FIFO Chef Queue scheduling for realistic ETA estimation.
-* Dynamic countdown calculation using `estimatedReadyAt` instead of storing a decrementing timer.
-* Execution logs maintained for every order to compare estimated and actual preparation times.
-* Multi-restaurant design achieved using `restaurantId`.
+- Layered architecture (Controller → Service → Repository).
+- Business logic isolated in the service layer.
+- FIFO Chef Queue scheduling for realistic ETA estimation.
+- Dynamic countdown calculation using `estimatedReadyAt` instead of storing a decrementing timer.
+- Execution logs maintained for every order to compare estimated and actual preparation times.
+- Multi-restaurant design achieved using `restaurantId`.
 
 ---
+
 # How to Run and Test the Project
 
 ## 1. Clone the Repository
@@ -560,10 +592,10 @@ Expected Response:
 
 This updates:
 
-* Order status
-* Completion timestamp
-* Execution log
-* Actual preparation time
+- Order status
+- Completion timestamp
+- Execution log
+- Actual preparation time
 
 ---
 
@@ -611,10 +643,11 @@ PASS tests/order.service.test.js
 
 # Notes
 
-* The application uses an **in-memory SQLite database (`better-sqlite3`)**, so all data is reset whenever the server restarts.
-* Sample restaurants, kitchens, and dishes are automatically seeded during startup.
-* The ETA calculation is based on the current kitchen backlog and available kitchen resources according to the implemented scheduling algorithm.
-* Execution logs are automatically recorded for every processed order.
+- The application uses an **in-memory SQLite database (`better-sqlite3`)**, so all data is reset whenever the server restarts.
+- Sample restaurants, kitchens, and dishes are automatically seeded during startup.
+- The ETA calculation is based on the current kitchen backlog and available kitchen resources according to the implemented scheduling algorithm.
+- Execution logs are automatically recorded for every processed order.
+
 # Database Verification
 
 After creating and completing orders, the database can be verified by querying each table.
@@ -627,8 +660,8 @@ SELECT * FROM Restaurant;
 
 Expected:
 
-* Restaurant information exists.
-* One record per restaurant.
+- Restaurant information exists.
+- One record per restaurant.
 
 ---
 
@@ -640,8 +673,8 @@ SELECT * FROM Kitchen;
 
 Expected:
 
-* Kitchen resources for each restaurant.
-* Chef, oven, and grill counts are populated.
+- Kitchen resources for each restaurant.
+- Chef, oven, and grill counts are populated.
 
 ---
 
@@ -653,9 +686,9 @@ SELECT * FROM Dish;
 
 Expected:
 
-* Seeded menu items.
-* Preparation time.
-* Required kitchen resource for each dish.
+- Seeded menu items.
+- Preparation time.
+- Required kitchen resource for each dish.
 
 ---
 
@@ -667,11 +700,11 @@ SELECT * FROM Orders;
 
 Verify:
 
-* Order status (`WAITING` or `COMPLETED`)
-* Estimated preparation time
-* Estimated ready time
-* Creation timestamp
-* Completion timestamp (after completion)
+- Order status (`WAITING` or `COMPLETED`)
+- Estimated preparation time
+- Estimated ready time
+- Creation timestamp
+- Completion timestamp (after completion)
 
 ---
 
@@ -683,8 +716,8 @@ SELECT * FROM OrderItems;
 
 Verify:
 
-* Correct order-to-dish mapping.
-* Quantity for each ordered dish.
+- Correct order-to-dish mapping.
+- Quantity for each ordered dish.
 
 ---
 
@@ -696,13 +729,17 @@ SELECT * FROM ExecutionLogs;
 
 Verify:
 
-* Order ID
-* Scheduling algorithm used
-* Estimated preparation time
-* Actual preparation time
-* Order status
-* Timestamp
+- Order ID
+- Scheduling algorithm used
+- Estimated preparation time
+- Actual preparation time
+- Order status
+- Timestamp
 
 # Author
 
-Backend implementation completed as part of the MoonWalk Restaurant ETA System assignment.
+## Author
+
+Vina Kodiyatar
+
+Backend implementation developed as part of the MoonWalk Restaurant ETA System assignment.

@@ -48,20 +48,13 @@ function assignOrderToChef(chefs, orderTime) {
  */
 export function calculateETA(orderData) {
   // Get kitchen details
-  const kitchen = orderRepository.getKitchenByRestaurantId(
-    orderData.restaurantId,
-  );
+  const kitchen = orderRepository.getKitchenByRestaurantId(orderData.restaurantId);
   if (!kitchen) {
-    throw new AppError(
-      `Kitchen not found for restaurant ${orderData.restaurantId}.`,
-      404,
-    );
+    throw new AppError(`Kitchen not found for restaurant ${orderData.restaurantId}.`, 404);
   }
 
   // Get all waiting orders
-  const waitingOrders = orderRepository.getWaitingOrders(
-    orderData.restaurantId,
-  );
+  const waitingOrders = orderRepository.getWaitingOrders(orderData.restaurantId);
 
   // Create chef pool
   const chefs = [];
@@ -90,9 +83,7 @@ export function calculateETA(orderData) {
 
   return {
     estimatedTime,
-    estimatedReadyAt: new Date(
-      Date.now() + estimatedTime * 60 * 1000,
-    ).toISOString(),
+    estimatedReadyAt: new Date(Date.now() + estimatedTime * 60 * 1000).toISOString(),
     algorithm: "FIFO_CHEF_QUEUE",
   };
 }

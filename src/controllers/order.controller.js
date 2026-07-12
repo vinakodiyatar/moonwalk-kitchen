@@ -22,9 +22,7 @@ export function getOrder(req, res, next) {
 
 export function completeOrder(req, res, next) {
   try {
-    const result = orderService.completeOrder(
-      Number(req.params.id)
-    );
+    const result = orderService.completeOrder(Number(req.params.id));
 
     return res.status(200).json(result);
   } catch (error) {

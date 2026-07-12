@@ -81,11 +81,13 @@ export function getWaitingOrders(restaurantId) {
  */
 export function getOrderById(orderId) {
   return db
-    .prepare(`
+    .prepare(
+      `
       SELECT *
       FROM Orders
       WHERE id = ?
-    `)
+    `,
+    )
     .get(orderId);
 }
 /**
@@ -136,10 +138,9 @@ export function createExecutionLog(log) {
     log.estimatedTime,
     log.actualTime,
     log.status,
-    log.timestamp
+    log.timestamp,
   );
 }
-
 
 export function completeOrder(orderId, completedAt) {
   const statement = db.prepare(`
@@ -150,11 +151,7 @@ export function completeOrder(orderId, completedAt) {
     WHERE id = ?
   `);
 
-  statement.run(
-    "COMPLETED",
-    completedAt,
-    orderId
-  );
+  statement.run("COMPLETED", completedAt, orderId);
 }
 export function updateExecutionLog(orderId, actualTime) {
   const statement = db.prepare(`
@@ -165,11 +162,7 @@ export function updateExecutionLog(orderId, actualTime) {
     WHERE orderId = ?
   `);
 
-  statement.run(
-    actualTime,
-    "COMPLETED",
-    orderId
-  );
+  statement.run(actualTime, "COMPLETED", orderId);
 }
 
 /**
@@ -178,7 +171,5 @@ export function updateExecutionLog(orderId, actualTime) {
 export function getDishesByIds(dishIds) {
   if (dishIds.length === 0) return [];
   const placeholders = dishIds.map(() => "?").join(", ");
-  return db
-    .prepare(`SELECT * FROM Dish WHERE id IN (${placeholders})`)
-    .all(...dishIds);
+  return db.prepare(`SELECT * FROM Dish WHERE id IN (${placeholders})`).all(...dishIds);
 }

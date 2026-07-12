@@ -1,7 +1,13 @@
 // src/routes/debug.routes.js
 
 import express from "express";
-import { getOrders, getLogs, getDishes, getRestaurants, getKitchens } from "../controllers/debug.controller.js";
+import {
+  getOrders,
+  getLogs,
+  getDishes,
+  getRestaurants,
+  getKitchens,
+} from "../controllers/debug.controller.js";
 
 const router = express.Router();
 

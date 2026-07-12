@@ -7,16 +7,10 @@ seedDatabase();
 
 console.table(db.prepare("SELECT * FROM Restaurant").all());
 console.log("Restaurants");
-console.table(
-  db.prepare("SELECT * FROM Restaurant").all()
-);
+console.table(db.prepare("SELECT * FROM Restaurant").all());
 
 console.log("Kitchen");
-console.table(
-  db.prepare("SELECT * FROM Kitchen").all()
-);
+console.table(db.prepare("SELECT * FROM Kitchen").all());
 
 console.log("Dishes");
-console.table(
-  db.prepare("SELECT * FROM Dish").all()
-);
+console.table(db.prepare("SELECT * FROM Dish").all());

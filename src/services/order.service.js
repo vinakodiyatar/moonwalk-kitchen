@@ -15,9 +15,7 @@ export function createOrder(orderData) {
   }
 
   // Verify restaurant exists
-  const kitchen = orderRepository.getKitchenByRestaurantId(
-    orderData.restaurantId
-  );
+  const kitchen = orderRepository.getKitchenByRestaurantId(orderData.restaurantId);
 
   if (!kitchen) {
     throw new AppError("Restaurant not found.", 404);
@@ -40,10 +38,7 @@ export function createOrder(orderData) {
 
     orderId = orderRepository.createOrder(order);
 
-    orderRepository.createOrderItems(
-      orderId,
-      orderData.items
-    );
+    orderRepository.createOrderItems(orderId, orderData.items);
 
     orderRepository.createExecutionLog({
       orderId,
@@ -78,9 +73,7 @@ export function getOrder(orderId) {
   return {
     ...order,
     items,
-    remainingTime: calculateRemainingTime(
-      order.estimatedReadyAt
-    ),
+    remainingTime: calculateRemainingTime(order.estimatedReadyAt),
   };
 }
 
@@ -89,9 +82,7 @@ function calculateRemainingTime(estimatedReadyAt) {
 
   const readyAt = new Date(estimatedReadyAt).getTime();
 
-  const remaining = Math.ceil(
-    (readyAt - now) / 60000
-  );
+  const remaining = Math.ceil((readyAt - now) / 60000);
 
   return Math.max(remaining, 0);
 }
@@ -104,30 +95,18 @@ export function completeOrder(orderId) {
   }
 
   if (order.status === "COMPLETED") {
-    throw new AppError(
-      "Order has already been completed.",
-      400
-    );
+    throw new AppError("Order has already been completed.", 400);
   }
 
   const completedAt = new Date().toISOString();
 
   const actualTime = Math.ceil(
-    (
-      new Date(completedAt).getTime() -
-      new Date(order.createdAt).getTime()
-    ) / 60000
+    (new Date(completedAt).getTime() - new Date(order.createdAt).getTime()) / 60000,
   );
 
-  orderRepository.completeOrder(
-    orderId,
-    completedAt
-  );
+  orderRepository.completeOrder(orderId, completedAt);
 
-  orderRepository.updateExecutionLog(
-    orderId,
-    actualTime
-  );
+  orderRepository.updateExecutionLog(orderId, actualTime);
 
   return {
     message: "Order completed successfully.",

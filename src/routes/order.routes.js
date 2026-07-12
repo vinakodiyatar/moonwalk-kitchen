@@ -1,9 +1,5 @@
 import { Router } from "express";
-import {
-  createOrder,
-  getOrder,
-  completeOrder,
-} from "../controllers/order.controller.js";
+import { createOrder, getOrder, completeOrder } from "../controllers/order.controller.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import { createOrderSchema } from "../validations/order.validation.js";
 

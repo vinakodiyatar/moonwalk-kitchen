@@ -1,6 +1,6 @@
 import { AppError } from "../utils/errors.js";
 
-export function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res, _next) {
   console.error(err);
 
   if (err instanceof AppError) {

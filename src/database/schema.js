@@ -7,7 +7,7 @@ export function createSchema() {
     name TEXT NOT NULL
 );
 
-    CREATE TABLE Kitchen (
+    CREATE TABLE IF NOT EXISTS Kitchen (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       restaurantId INTEGER NOT NULL,
       chefCount INTEGER NOT NULL,
@@ -18,7 +18,7 @@ export function createSchema() {
         REFERENCES Restaurant(id)
     );
 
-  CREATE TABLE Dish (
+  CREATE TABLE  IF NOT EXISTS Dish (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   restaurantId INTEGER NOT NULL,
   name TEXT NOT NULL,
@@ -29,7 +29,7 @@ export function createSchema() {
     REFERENCES Restaurant(id)
 );
 
-CREATE TABLE Orders (
+CREATE TABLE IF NOT EXISTS Orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     restaurantId INTEGER NOT NULL,
     status TEXT NOT NULL,
@@ -42,7 +42,7 @@ CREATE TABLE Orders (
       REFERENCES Restaurant(id)
 );
 
-    CREATE TABLE OrderItems (
+    CREATE TABLE IF NOT EXISTS OrderItems (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       orderId INTEGER NOT NULL,
       dishId INTEGER NOT NULL,
@@ -54,7 +54,7 @@ CREATE TABLE Orders (
         REFERENCES Dish(id)
     );
 
-    CREATE TABLE ExecutionLogs (
+    CREATE TABLE IF NOT EXISTS ExecutionLogs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       orderId INTEGER NOT NULL,
       algorithm TEXT NOT NULL,
