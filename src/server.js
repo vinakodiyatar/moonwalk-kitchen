@@ -1,7 +1,7 @@
 import app from "./app.js";
 import { initializeDatabase } from "./database/index.js";
 
-const PORT = process.env.PORT || 9090;
+const PORT = process.env.PORT || 8000;
 
 initializeDatabase();
 

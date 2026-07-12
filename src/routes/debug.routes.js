@@ -1,18 +1,14 @@
 // src/routes/debug.routes.js
 
 import express from "express";
-import db from "../database/db.js";
+import { getOrders, getLogs, getDishes, getRestaurants, getKitchens } from "../controllers/debug.controller.js";
 
 const router = express.Router();
 
-router.get("/orders", (req, res) => {
-  const orders = db.prepare("SELECT * FROM Orders").all();
-  res.json(orders);
-});
-
-router.get("/logs", (req, res) => {
-  const logs = db.prepare("SELECT * FROM ExecutionLogs").all();
-  res.json(logs);
-});
+router.get("/orders", getOrders);
+router.get("/logs", getLogs);
+router.get("/dishes", getDishes);
+router.get("/restaurants", getRestaurants);
+router.get("/kitchens", getKitchens);
 
 export default router;
