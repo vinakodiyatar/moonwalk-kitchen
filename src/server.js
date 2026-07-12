@@ -3,12 +3,12 @@ import dotenv from "dotenv";
 import { initializeDatabase } from "./database/index.js";
 
 dotenv.config();
-const PORT = process.env.PORT || 8000;
+const PORT = process.env.PORT || 9090;
 
 initializeDatabase();
 
 const server = app.listen(PORT, () => {
-  console.log(`🚀 Server is running on http://localhost:${PORT}`);
+  console.log(`Server is running on http://localhost:${PORT}`);
 });
 console.log("Server listening:", server.listening);
 

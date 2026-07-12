@@ -26,7 +26,7 @@ export function createOrder(orderData) {
   try {
     db.exec("BEGIN TRANSACTION;");
 
-    const eta = etaService.calculateETA(orderData);
+    const eta = etaService.calculateETA(orderData,kitchen);
 
     const order = {
       restaurantId: orderData.restaurantId,

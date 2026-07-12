@@ -46,13 +46,7 @@ function assignOrderToChef(chefs, orderTime) {
 /**
  * Main ETA calculation
  */
-export function calculateETA(orderData) {
-  // Get kitchen details
-  const kitchen = orderRepository.getKitchenByRestaurantId(orderData.restaurantId);
-  if (!kitchen) {
-    throw new AppError(`Kitchen not found for restaurant ${orderData.restaurantId}.`, 404);
-  }
-
+export function calculateETA(orderData,kitchen) {
   // Get all waiting orders
   const waitingOrders = orderRepository.getWaitingOrders(orderData.restaurantId);
 
@@ -65,7 +59,7 @@ export function calculateETA(orderData) {
       availableAt: 0,
     });
   }
-
+  console.log("chefs",chefs)
   // Process existing waiting orders
   for (const order of waitingOrders) {
     const items = orderRepository.getOrderItems(order.id);
