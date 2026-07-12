@@ -427,6 +427,281 @@ npm test
 * Multi-restaurant design achieved using `restaurantId`.
 
 ---
+# How to Run and Test the Project
+
+## 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd moonwalk-restaurant-eta
+```
+
+---
+
+## 2. Install Dependencies
+
+```bash
+npm install
+```
+
+---
+
+## 3. Start the Server
+
+```bash
+npm start
+```
+
+The server will start on:
+
+```text
+http://localhost:3000
+```
+
+Since the project uses an **in-memory SQLite database**, the schema and sample data are automatically created every time the server starts.
+
+Console output:
+
+```text
+✅ Database schema created successfully.
+✅ Database seeded successfully.
+Database initialized successfully.
+🚀 Server is running on http://localhost:3000
+```
+
+---
+
+# Testing the APIs
+
+The APIs can be tested using **Postman**, **Insomnia**, or any REST client.
+
+---
+
+## 1. Create an Order
+
+**POST**
+
+```http
+POST /orders
+```
+
+Request Body:
+
+```json
+{
+  "restaurantId": 1,
+  "items": [
+    {
+      "dishId": 1,
+      "quantity": 2
+    }
+  ]
+}
+```
+
+Expected Response:
+
+```json
+{
+  "orderId": 1,
+  "estimatedTime": 30,
+  "estimatedReadyAt": "2026-07-12T10:30:00.000Z",
+  "algorithm": "FIFO_CHEF_QUEUE"
+}
+```
+
+---
+
+## 2. Get Order Details
+
+**GET**
+
+```http
+GET /orders/1
+```
+
+Expected Response:
+
+```json
+{
+  "id": 1,
+  "status": "WAITING",
+  "estimatedTime": 30,
+  "estimatedReadyAt": "2026-07-12T10:30:00.000Z",
+  "remainingTime": 28,
+  "items": [
+    {
+      "dishId": 1,
+      "quantity": 2
+    }
+  ]
+}
+```
+
+The `remainingTime` value decreases as time passes and acts as the customer's countdown timer.
+
+---
+
+## 3. Complete an Order
+
+**PATCH**
+
+```http
+PATCH /orders/1/complete
+```
+
+Expected Response:
+
+```json
+{
+  "message": "Order completed successfully."
+}
+```
+
+This updates:
+
+* Order status
+* Completion timestamp
+* Execution log
+* Actual preparation time
+
+---
+
+## 4. Verify Completed Order
+
+**GET**
+
+```http
+GET /orders/1
+```
+
+Expected Response:
+
+```json
+{
+  "id": 1,
+  "status": "COMPLETED",
+  "completedAt": "2026-07-12T10:27:00.000Z"
+}
+```
+
+---
+
+# Running Unit Tests
+
+Run all Jest tests:
+
+```bash
+npm test
+```
+
+Expected output:
+
+```text
+PASS tests/order.service.test.js
+
+✓ should create a new order
+✓ should return an order
+✓ should complete an order
+✓ should calculate ETA considering kitchen backlog
+✓ should reject invalid requests
+```
+
+---
+
+# Notes
+
+* The application uses an **in-memory SQLite database (`better-sqlite3`)**, so all data is reset whenever the server restarts.
+* Sample restaurants, kitchens, and dishes are automatically seeded during startup.
+* The ETA calculation is based on the current kitchen backlog and available kitchen resources according to the implemented scheduling algorithm.
+* Execution logs are automatically recorded for every processed order.
+# Database Verification
+
+After creating and completing orders, the database can be verified by querying each table.
+
+## Restaurant
+
+```sql
+SELECT * FROM Restaurant;
+```
+
+Expected:
+
+* Restaurant information exists.
+* One record per restaurant.
+
+---
+
+## Kitchen
+
+```sql
+SELECT * FROM Kitchen;
+```
+
+Expected:
+
+* Kitchen resources for each restaurant.
+* Chef, oven, and grill counts are populated.
+
+---
+
+## Dish
+
+```sql
+SELECT * FROM Dish;
+```
+
+Expected:
+
+* Seeded menu items.
+* Preparation time.
+* Required kitchen resource for each dish.
+
+---
+
+## Orders
+
+```sql
+SELECT * FROM Orders;
+```
+
+Verify:
+
+* Order status (`WAITING` or `COMPLETED`)
+* Estimated preparation time
+* Estimated ready time
+* Creation timestamp
+* Completion timestamp (after completion)
+
+---
+
+## OrderItems
+
+```sql
+SELECT * FROM OrderItems;
+```
+
+Verify:
+
+* Correct order-to-dish mapping.
+* Quantity for each ordered dish.
+
+---
+
+## ExecutionLogs
+
+```sql
+SELECT * FROM ExecutionLogs;
+```
+
+Verify:
+
+* Order ID
+* Scheduling algorithm used
+* Estimated preparation time
+* Actual preparation time
+* Order status
+* Timestamp
 
 # Author
 

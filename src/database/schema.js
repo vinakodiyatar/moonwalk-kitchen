@@ -18,16 +18,16 @@ export function createSchema() {
         REFERENCES Restaurant(id)
     );
 
-    CREATE TABLE Dish (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      restaurantId INTEGER NOT NULL,
-      name TEXT NOT NULL,
-      preparationTime INTEGER NOT NULL,
-      requiredResource TEXT
+  CREATE TABLE Dish (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  restaurantId INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  preparationTime INTEGER NOT NULL,
+  requiredResource TEXT,
 
-      FOREIGN KEY (restaurantId)
-        REFERENCES Restaurant(id)
-    );
+  FOREIGN KEY (restaurantId)
+    REFERENCES Restaurant(id)
+);
 
 CREATE TABLE Orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,5 +68,5 @@ CREATE TABLE Orders (
     );
   `);
 
-  console.log("✅ Database schema created successfully.");
+  console.log("Database schema created successfully.");
 }

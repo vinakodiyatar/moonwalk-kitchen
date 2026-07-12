@@ -1,7 +1,7 @@
 import db from "./db.js";
 
 export function seedDatabase() {
-  console.log("🌱 Seeding database...");
+  console.log("Seeding database...");
 
   // Restaurant
   const restaurantResult = db
@@ -59,5 +59,5 @@ export function seedDatabase() {
     );
   }
 
-  console.log("✅ Database seeded successfully.");
+  console.log("Database seeded successfully.");
 }

@@ -171,3 +171,14 @@ export function updateExecutionLog(orderId, actualTime) {
     orderId
   );
 }
+
+/**
+ * Get multiple dish details by their IDs
+ */
+export function getDishesByIds(dishIds) {
+  if (dishIds.length === 0) return [];
+  const placeholders = dishIds.map(() => "?").join(", ");
+  return db
+    .prepare(`SELECT * FROM Dish WHERE id IN (${placeholders})`)
+    .all(...dishIds);
+}

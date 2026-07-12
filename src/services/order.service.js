@@ -1,81 +1,113 @@
 import * as etaService from "./eta.service.js";
 import * as orderRepository from "../repositories/order.repository.js";
 import db from "../database/db.js";
+import { AppError } from "../utils/errors.js";
 
 export function createOrder(orderData) {
-  if (!orderData.items || orderData.items.length === 0) {
-    throw new Error("Order must contain at least one item.");
+  // Validate restaurantId
+  if (!orderData.restaurantId) {
+    throw new AppError("Restaurant ID is required.", 400);
   }
 
-  const eta = etaService.calculateETA(orderData);
+  // Validate items
+  if (!orderData.items || orderData.items.length === 0) {
+    throw new AppError("Order must contain at least one item.", 400);
+  }
 
-  const order = {
-    restaurantId: orderData.restaurantId,
-    status: "WAITING",
-    estimatedTime: eta.estimatedTime,
-    estimatedReadyAt: eta.estimatedReadyAt,
-    createdAt: new Date().toISOString(),
-  };
+  // Verify restaurant exists
+  const kitchen = orderRepository.getKitchenByRestaurantId(
+    orderData.restaurantId
+  );
 
-  const orderId = orderRepository.createOrder(order);
+  if (!kitchen) {
+    throw new AppError("Restaurant not found.", 404);
+  }
 
-  orderRepository.createOrderItems(orderId, orderData.items);
-  orderRepository.createExecutionLog({
-    orderId,
-    algorithm: eta.algorithm,
-    estimatedTime: eta.estimatedTime,
-    actualTime: null,
-    status: "WAITING",
-    timestamp: new Date().toISOString(),
-  });
-  console.table(
-    db.prepare("SELECT * FROM ExecutionLogs").all()
-);
-  return {
-    orderId,
-    ...eta,
-  };
-}
-export function getOrder(orderId) {
+  let orderId;
 
-    const order = orderRepository.getOrderById(orderId);
+  try {
+    db.exec("BEGIN TRANSACTION;");
 
-    if (!order) {
-        throw new Error("Order not found");
-    }
+    const eta = etaService.calculateETA(orderData);
 
-    const items = orderRepository.getOrderItems(orderId);
-const remainingTime = calculateRemainingTime(
-    order.estimatedReadyAt
-);
-    return {
-        ...order,
-        items,
-        remainingTime
+    const order = {
+      restaurantId: orderData.restaurantId,
+      status: "WAITING",
+      estimatedTime: eta.estimatedTime,
+      estimatedReadyAt: eta.estimatedReadyAt,
+      createdAt: new Date().toISOString(),
     };
 
-}
-export function calculateRemainingTime(estimatedReadyAt) {
+    orderId = orderRepository.createOrder(order);
 
-    const now = Date.now();
-
-    const readyAt = new Date(
-        estimatedReadyAt
-    ).getTime();
-
-    const remaining = Math.ceil(
-        (readyAt - now) / 60000
+    orderRepository.createOrderItems(
+      orderId,
+      orderData.items
     );
 
-    return Math.max(remaining, 0);
+    orderRepository.createExecutionLog({
+      orderId,
+      algorithm: eta.algorithm,
+      estimatedTime: eta.estimatedTime,
+      actualTime: null,
+      status: "WAITING",
+      timestamp: new Date().toISOString(),
+    });
 
+    db.exec("COMMIT;");
+
+    return {
+      orderId,
+      ...eta,
+    };
+  } catch (error) {
+    db.exec("ROLLBACK;");
+    throw error;
+  }
+}
+
+export function getOrder(orderId) {
+  const order = orderRepository.getOrderById(orderId);
+
+  if (!order) {
+    throw new AppError("Order not found.", 404);
+  }
+
+  const items = orderRepository.getOrderItems(orderId);
+
+  return {
+    ...order,
+    items,
+    remainingTime: calculateRemainingTime(
+      order.estimatedReadyAt
+    ),
+  };
+}
+
+function calculateRemainingTime(estimatedReadyAt) {
+  const now = Date.now();
+
+  const readyAt = new Date(estimatedReadyAt).getTime();
+
+  const remaining = Math.ceil(
+    (readyAt - now) / 60000
+  );
+
+  return Math.max(remaining, 0);
 }
 
 export function completeOrder(orderId) {
   const order = orderRepository.getOrderById(orderId);
 
   if (!order) {
-    throw new Error("Order not found");
+    throw new AppError("Order not found.", 404);
+  }
+
+  if (order.status === "COMPLETED") {
+    throw new AppError(
+      "Order has already been completed.",
+      400
+    );
   }
 
   const completedAt = new Date().toISOString();
@@ -98,6 +130,6 @@ export function completeOrder(orderId) {
   );
 
   return {
-    message: "Order completed successfully."
+    message: "Order completed successfully.",
   };
 }
