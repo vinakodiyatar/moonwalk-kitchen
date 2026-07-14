@@ -10,12 +10,12 @@ app.use(express.json());
 app.use("/orders", orderRoutes);
 app.use("/debug", debugRoute);
 // Global Error Handler
-app.use(errorHandler);
 app.get("/", (req, res) => {
   res.json({
     success: true,
     message: "MoonWalk Kitchen API is running...",
   });
 });
+app.use(errorHandler);
 
 export default app;

@@ -27,4 +27,11 @@ export const createOrderSchema = z.object({
       }),
     )
     .min(1, "At least one item is required"),
+  strategy: z.enum(["FIFO_RESOURCE_QUEUE", "SHORTEST_JOB_NEXT"]).optional(),
+});
+
+
+export const orderIdParamSchema = z.object({
+  id: z.coerce.number().int().positive({ message: "id must be a positive integer" }),
+  strategy: z.enum(["FIFO_RESOURCE_QUEUE", "SHORTEST_JOB_NEXT"]).optional(),
 });

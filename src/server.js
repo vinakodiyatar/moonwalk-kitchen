@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 import { initializeDatabase } from "./database/index.js";
 
 dotenv.config();
-const PORT = process.env.PORT || 9090;
+const PORT = process.env.PORT || 8000;
 
 initializeDatabase();
 
@@ -13,9 +13,9 @@ const server = app.listen(PORT, () => {
 console.log("Server listening:", server.listening);
 
 server.on("close", () => {
-  console.log("❌ Server closed");
+  console.log("Server closed");
 });
 
 server.on("error", (err) => {
-  console.error("❌ Server error:", err);
+  console.error("Server error:", err);
 });

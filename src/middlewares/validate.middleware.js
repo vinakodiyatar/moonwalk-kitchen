@@ -1,7 +1,7 @@
-export function validate(schema) {
+export function validate(schema, source = "body") {
   return (req, res, next) => {
     try {
-      req.body = schema.parse(req.body);
+      req[source] = schema.parse(req[source]);
 
       next();
     } catch (error) {

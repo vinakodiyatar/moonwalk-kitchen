@@ -1,7 +1,7 @@
 import db from "./db.js";
 
 export function seedDatabase() {
-  console.log("Seeding database...");
+  console.log("Seeding database..."); // Log seeding start
 
   // Restaurant
   const restaurantResult = db
@@ -15,7 +15,7 @@ export function seedDatabase() {
 
   const restaurantId = restaurantResult.lastInsertRowid;
 
-  // Kitchen
+  // Kitchen configuration
   db.prepare(
     `
       INSERT INTO Kitchen (
@@ -33,27 +33,23 @@ export function seedDatabase() {
     1, // grills
   );
 
-  // Dishes
+  // Dish definitions
   const dishes = [
-    { name: "Pizza", preparationTime: 15 },
-    { name: "Burger", preparationTime: 10 },
-    { name: "Pasta", preparationTime: 20 },
-    { name: "Fries", preparationTime: 8 },
-    { name: "Salad", preparationTime: 5 },
+    { name: "Pizza", preparationTime: 15, requiredResources: ["chef", "oven"] },
+    { name: "Burger", preparationTime: 10, requiredResources: ["chef", "grill"] },
+    { name: "Pasta", preparationTime: 20, requiredResources: ["chef"] },
+    { name: "Fries", preparationTime: 8, requiredResources: ["oven"] },
+    { name: "Salad", preparationTime: 5, requiredResources: ["chef"] },
   ];
 
   const insertDish = db.prepare(`
-    INSERT INTO Dish (
-      restaurantId,
-      name,
-      preparationTime
-    )
-    VALUES (?, ?, ?)
-  `);
+  INSERT INTO Dish (restaurantId, name, preparationTime, requiredResources)
+  VALUES (?, ?, ?, JSON(?))
+`);
 
   for (const dish of dishes) {
-    insertDish.run(restaurantId, dish.name, dish.preparationTime);
+    insertDish.run(restaurantId, dish.name, dish.preparationTime, JSON.stringify(dish.requiredResources));
   }
 
-  console.log("Database seeded successfully.");
+  console.log("Database seeded successfully."); // Log seeding completion
 }

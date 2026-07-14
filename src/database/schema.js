@@ -23,7 +23,7 @@ export function createSchema() {
   restaurantId INTEGER NOT NULL,
   name TEXT NOT NULL,
   preparationTime INTEGER NOT NULL,
-  requiredResource TEXT,
+  requiredResources TEXT,
 
   FOREIGN KEY (restaurantId)
     REFERENCES Restaurant(id)
