@@ -353,42 +353,6 @@ Execution logs help evaluate scheduling performance and ETA accuracy.
 
 ## Restaurants
 
-### Create Restaurant
-
-POST
-
-```
-/restaurants
-```
-
----
-
-## Kitchens
-
-### Configure Kitchen
-
-POST
-
-```
-/kitchens
-```
-
----
-
-## Dishes
-
-### Create Dish
-
-POST
-
-```
-/dishes
-```
-
----
-
-## Orders
-
 ### Create Order
 
 POST
